@@ -513,8 +513,16 @@ def tcpl_parse_torrc(
                             + f"'{torrc_bit_list[1]}'!"
                         )
             case "ClientTransportPlugin":
-                if not len(torrc_bit_list) > 1:
+                if not len(torrc_bit_list) > 2:
                     return "Insufficient arguments for ClientTransportPlugin!"
+                ## Only accept the exact plugin lines tcpl_write_torrc writes.
+                if tcpl_bridge_transport_dict.get(
+                    torrc_bit_list[1]
+                ) != " ".join(torrc_bit_list[2:]):
+                    return (
+                        "Unexpected ClientTransportPlugin line for "
+                        + f"'{torrc_bit_list[1]}'!"
+                    )
                 tor_conf_info.bridge_type_set.add(torrc_bit_list[1])
             case "Bridge":
                 if not len(torrc_bit_list) > 1:

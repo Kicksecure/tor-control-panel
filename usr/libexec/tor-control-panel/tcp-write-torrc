@@ -46,11 +46,13 @@ if ! [ -s "${torrc_temp_file_path}" ]; then
   printf '%s\n' "$0: ERROR: No Tor configuration provided by client!" >&2
   exit 1
 fi
-if ! unicode-show -- "${torrc_temp_file_path}" >/dev/null 2>&1 ; then
+if ! unicode-show "${torrc_temp_file_path}" >/dev/null 2>&1 ; then
   printf '%s\n' "$0: ERROR: Tor configuration contains potentially malicious Unicode!" >&2
+  exit 1
 fi
 if ! validate_output="$(/usr/libexec/tor-control-panel/tcp-validate-torrc "${torrc_temp_file_path}" 2>&1)" ; then
-  printf '%s\n' "$0: ERROR: ${validate_output}"
+  printf '%s\n' "$0: ERROR: ${validate_output}" >&2
+  exit 1
 fi
 
 mv -- "${torrc_temp_file_path}" "${torrc_file_path}"
